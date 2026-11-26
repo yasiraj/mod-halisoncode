@@ -23,7 +23,8 @@
 //   8. the Examples gallery (issue #216): a card per example program, in English and Norwegian, that opens its program,
 //      with no request to another host;
 //   9. branding: the header names Halison Code once, the About box says pxt editor and not Microsoft MakeCode, and a new
-//      project opens without the README side panel. Screenshots go to HALISONCODE_SHOTS (default fabric/versions/26.3/build/editor-test).
+//      project opens without the README side panel. Screenshots go to HALISONCODE_SHOTS (default fabric/versions/26.3/build/editor-test);
+//  10. Norwegian (issue #434): every text on a toolbox block, and every text default, has a Norwegian line (lib/norwegian.mjs).
 // The relay token stays in this process (lib/relay.mjs). Output: progress lines, then one summary line.
 import { chromium } from "playwright-core";
 import { mkdirSync, readFileSync, readdirSync } from "node:fs";
@@ -31,6 +32,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { startRelay, URL_PATTERN } from "./lib/relay.mjs";
 import * as editor from "./lib/editor.mjs";
+import { missingBlockTexts, missingPxtTexts } from "./lib/norwegian.mjs";
 import { BLOCK_PROGRAMS } from "./programs/blocks.mjs";
 import { EXAMPLES, galleryCards } from "./programs/examples.mjs";
 
@@ -986,8 +988,17 @@ async function brandingSection(page) {
     check(!/microsoft makecode/i.test(text), "about box", `says Microsoft MakeCode: ${text.replace(/\s+/g, " ")}`);
 }
 
+// Issue #434: read from the built editor and pxt-core, so a new block or a pxt-core update with new texts fails here.
+function norwegianSection() {
+    for (const m of missingBlockTexts()) check(false, "Norwegian", `no line in target/locales/nb/halisoncode/core-strings.json for ${m}`);
+    for (const m of missingPxtTexts()) check(false, "Norwegian", `no line in target/locales/nb/strings.json for ${JSON.stringify(m)}`);
+    check(true, "Norwegian", "");
+}
+
 async function main() {
     mkdirSync(shots, { recursive: true });
+    step("Norwegian block texts");
+    norwegianSection();
     step(`starting the standalone relay on port ${port}`);
     const relay = await startRelay(port);
     let browser;

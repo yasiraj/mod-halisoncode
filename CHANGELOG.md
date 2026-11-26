@@ -6,6 +6,15 @@ Every user-visible change to Halison Code (Codeling up to 0.0.5) is listed here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Robot names may have æ, ø, å and other letters from any alphabet: `/robot spawn Bærer` makes a robot called Bærer (issue #435).
+  Before, the game answered with a parser error ("Expected whitespace to end one argument"). A name with other characters
+  gets the answer that says which ones a name may have.
+- The Norwegian editor shows the last English blocks in Norwegian, also in nynorsk (issue #434): "resten av" (remainder of),
+  "heltall /" (integer /), the text and list blocks, and the default texts of the say, chat command, assert and stop blocks
+  ("Hei!", "hopp", "sjekken feilet", "noe gikk galt"). The editor suite fails when a block's text has no Norwegian.
+
 ## [0.0.6] - 2026-11-26
 
 The sixth pre-release, for testing. Codeling is now called Halison Code.

@@ -50,9 +50,24 @@ class ProtocolTest {
         assertNull(RobotCommand.nameProblem("Miner"));
         assertNull(RobotCommand.nameProblem("bot-2_b"));
         assertNull(RobotCommand.nameProblem("a".repeat(RobotCommand.MAX_NAME)));
-        for (String bad : new String[] {null, "", "2bots", "_x", "two words", "Mïner", "a.b", "a".repeat(RobotCommand.MAX_NAME + 1), "all", "Off", "follow", "on"}) {
+        // Issue #435: letters from any alphabet, counted as one each.
+        for (String ok : new String[] {"Bærer", "Øyvind", "Åse", "bjørn-2", "Mïner", "Žofie", "Робот", "ロボット", "राम", "สมชาย", "ø".repeat(RobotCommand.MAX_NAME)}) {
+            assertNull(RobotCommand.nameProblem(ok), ok);
+        }
+        for (String bad : new String[] {null, "", "2bots", "_x", "two words", "a.b", "a".repeat(RobotCommand.MAX_NAME + 1), "all", "Off", "follow", "on",
+                "1ø", "æ ø", "æ.ø", "§cRed", "ø".repeat(RobotCommand.MAX_NAME + 1), "\u0308a", "Bob\u200B", "²b"}) {
             assertNotNull(RobotCommand.nameProblem(bad), "accepted " + bad);
         }
+    }
+
+    // Issue #435: an å typed as a and a combining ring is the same name as å, from programs and commands alike.
+    @Test
+    void robotNamesAreComposed() throws RobotException {
+        assertEquals("Åse", RobotCommand.normalName("A\u030Ase"));
+        assertEquals("Bærer", RobotCommand.normalName("Bærer"));
+        String move = "\"t\":\"cmd\",\"id\":1,\"run\":2,\"op\":\"agent.move\",\"args\":[0,1]";
+        assertEquals("Åse", Protocol.cmd(Protocol.parse("{\"v\":2," + move + ",\"robot\":\"A\\u030Ase\"}")).robot());
+        assertEquals("Bærer", Protocol.cmd(Protocol.parse("{\"v\":2," + move + ",\"robot\":\"Bærer\"}")).robot());
     }
 
     @Test

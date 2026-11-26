@@ -139,18 +139,32 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
     /** CameraMode in the editor: Off 0, Eyes 1, Follow 2 (RobotCamera.OFF, EYES, FOLLOW). */
     public static final int CAMERA_MODES = 3;
     // shortcut: 16 fits a name tag and a chat line; raise it if players ask for longer names.
-    /** Robot names (issue #140): a letter, then letters, digits, _ or -, this many at most. The default robot has the empty name. */
+    /**
+     * Robot names (issue #140): a letter, then letters, digits, _ or -, this many at most. The default robot has the
+     * empty name. Letters from any alphabet count (issue #435: Bærer, Øyvind, Åse); the limit counts Unicode characters.
+     */
     public static final int MAX_NAME = 16;
+    // \p{L} is a letter in any alphabet, \p{M} a combining mark (Hindi and Thai write vowels with them), \p{Nd} a digit.
+    // Names are NFC (normalName), so æ, ø, å, é and ü are one letter each, not a letter and a mark.
+    private static final java.util.regex.Pattern NAME = java.util.regex.Pattern.compile("\\p{L}[\\p{L}\\p{M}\\p{Nd}_-]{0," + (MAX_NAME - 1) + "}");
     /** Words the /robot commands use themselves (stop all, camera follow, camera off, nametag on), so no robot is called that. */
     private static final List<String> RESERVED_NAMES = List.of("all", "follow", "off", "on");
 
     /** Why {@code name} cannot be a robot's name, or null when it can. Plain rules, so programs and commands agree. */
     public static String nameProblem(String name) {
-        if (name == null || !name.matches("[A-Za-z][A-Za-z0-9_-]{0," + (MAX_NAME - 1) + "}")) {
+        if (name == null || !NAME.matcher(name).matches()) {
             return "A robot name starts with a letter and has at most " + MAX_NAME + " letters, digits, _ or - (no spaces)";
         }
         if (reservedName(name)) return "\"" + name + "\" is a word the /robot commands use, choose another name";
         return null;
+    }
+
+    /**
+     * {@code name} in Unicode's composed form (NFC), so an å typed as a and a combining ring (some keyboards, pasted
+     * text) is the same name as an å typed as one character. Commands and programs pass names through this first.
+     */
+    public static String normalName(String name) {
+        return name == null ? null : java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFC);
     }
 
     /** Whether the /robot commands use the word {@code name} themselves. */
@@ -322,7 +336,8 @@ public record RobotCommand(Op op, int a, int b, int c, int d, int e, int f, int 
             }
             case "agent.goToRobot" -> {
                 arity(op, args, 1);
-                if (!(args.get(0) instanceof String name)) throw new RobotException(Result.Code.BAD_ARGS, "robot must be a robot's name");
+                if (!(args.get(0) instanceof String typed)) throw new RobotException(Result.Code.BAD_ARGS, "robot must be a robot's name");
+                String name = normalName(typed);
                 String problem = name.isEmpty() ? null : nameProblem(name);
                 if (problem != null) throw new RobotException(Result.Code.BAD_ARGS, problem);
                 return new RobotCommand(Op.GO_TO_ROBOT, 0, 0, 0, name);

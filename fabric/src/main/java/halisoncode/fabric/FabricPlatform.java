@@ -1,12 +1,14 @@
 package halisoncode.fabric;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.arguments.ArgumentType;
 import halisoncode.Permission;
 import halisoncode.platform.Platform;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 //? if >=1.21.11 {
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
@@ -16,6 +18,7 @@ import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
 *///?}
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.core.Registry;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -35,6 +38,11 @@ public final class FabricPlatform implements Platform {
     public <T> Supplier<T> register(Registry<? super T> registry, Identifier id, Supplier<T> value) {
         T registered = Registry.register(registry, id, value.get());
         return () -> registered;
+    }
+
+    @Override
+    public <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> void argumentType(Identifier id, Class<A> type, ArgumentTypeInfo<A, T> info) {
+        ArgumentTypeRegistry.registerArgumentType(id, type, info);
     }
 
     //? if >=1.21.11 {

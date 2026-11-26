@@ -1,10 +1,12 @@
 package halisoncode.platform;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.arguments.ArgumentType;
 import halisoncode.Permission;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.core.Registry;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -31,6 +33,12 @@ public interface Platform {
      * (NeoForge's DeferredRegister) can create it later; call {@code get()} only after registration.
      */
     <T> Supplier<T> register(Registry<? super T> registry, Identifier id, Supplier<T> value);
+
+    /**
+     * Registers a command argument type of Halison Code's own (issue #435: robot names), so the server can send the
+     * /robot command tree to clients. Each loader also needs to know the class, which plain registration does not do.
+     */
+    <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> void argumentType(Identifier id, Class<A> type, ArgumentTypeInfo<A, T> info);
 
     //? if >=1.21.11 {
     Supplier<GameRule<Boolean>> booleanRule(Identifier id, GameRuleCategory category, boolean defaultValue);

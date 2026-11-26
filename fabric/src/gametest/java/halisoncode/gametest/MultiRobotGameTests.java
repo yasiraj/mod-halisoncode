@@ -385,6 +385,31 @@ public class MultiRobotGameTests {
         helper.succeed();
     }
 
+    // Issue #435: a name with æ, ø or å (or another alphabet's letters) works in every command, and a bad name gets the
+    // plain answer, never Brigadier's "Expected whitespace to end one argument".
+    @GameTest(maxTicks = 100, environment = MORE)
+    public void namesWithNorwegianLetters(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        List<String> spawned = run(player, "robot spawn Bærer");
+        RobotEntity baerer = RobotManager.robot(key(player, "Bærer"));
+        helper.assertTrue(baerer != null, "a robot called Bærer: " + spawned);
+        helper.assertValueEqual(baerer.getCustomName().getString(), "Bærer", "its name tag");
+        helper.assertValueEqual(run(player, "robot skin mint Bærer"), List.of("Robot Bærer now has the skin mint"), "a command by its name");
+        helper.assertTrue(suggested(player, "robot skin mint B").contains("Bærer"), "Tab suggests it");
+        // Æ and æ are one name, and an å typed as a and a combining ring is the same name as å.
+        helper.assertTrue(run(player, "robot spawn BÆRER").toString().contains("already have a robot called Bærer"), "BÆRER and Bærer are one name");
+        run(player, "robot rename Bærer Øyvind");
+        helper.assertTrue(RobotManager.robot(key(player, "Øyvind")) == baerer && RobotManager.robot(key(player, "Bærer")) == null, "renamed to Øyvind");
+        run(player, "robot rename Øyvind A\u030Ase");
+        helper.assertTrue(RobotManager.robot(key(player, "Åse")) == baerer, "a decomposed Å is stored as one letter");
+        List<String> bad = run(player, "robot spawn 1ø");
+        helper.assertTrue(bad.toString().contains("starts with a letter") && !bad.toString().contains("Expected whitespace"), "a bad name gets the plain answer: " + bad);
+        helper.assertTrue(run(player, "robot spawn ø.ø").toString().contains("starts with a letter"), "a dot is not allowed");
+        baerer.discard();
+        leave(helper, player);
+        helper.succeed();
+    }
+
     // Issue #293: agent, and the name the default robot was given, mean the default robot in every command.
     @GameTest(maxTicks = 100, environment = MORE)
     public void theDefaultRobotHasANameInCommands(GameTestHelper helper) {

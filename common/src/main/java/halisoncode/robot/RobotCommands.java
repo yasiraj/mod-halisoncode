@@ -157,7 +157,7 @@ public final class RobotCommands {
                 .then(Commands.literal("remove").then(robotName().executes(RobotCommands::remove)))
                 // rename <name>: the default robot's name; rename <robot> <name>: that robot's name.
                 .then(Commands.literal("rename").then(robotName().executes(RobotCommands::renameDefault)
-                        .then(Commands.argument("name", StringArgumentType.word())
+                        .then(Commands.argument("name", RobotNameArgument.name())
                                 .executes(c -> rename(c, name(c), StringArgumentType.getString(c, "name"))))))
                 .then(Commands.literal("nametag")
                         .then(named(Commands.literal("on"), c -> nametag(c, true)))
@@ -202,7 +202,7 @@ public final class RobotCommands {
     }
 
     private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> robotName() {
-        return Commands.argument(ROBOT, StringArgumentType.word()).suggests(MY_ROBOTS);
+        return Commands.argument(ROBOT, RobotNameArgument.name()).suggests(MY_ROBOTS);
     }
 
     /** The command, and the same command with a robot name after it. */

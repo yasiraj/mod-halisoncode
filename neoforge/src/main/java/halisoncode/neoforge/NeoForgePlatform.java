@@ -1,6 +1,7 @@
 package halisoncode.neoforge;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.arguments.ArgumentType;
 import halisoncode.HalisonCode;
 import halisoncode.Permission;
 import halisoncode.platform.Platform;
@@ -21,6 +22,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.Registry;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -73,6 +76,11 @@ public final class NeoForgePlatform implements Platform {
             return created;
         });
         return (Supplier<T>) register.register(id.getPath(), value);
+    }
+
+    @Override
+    public <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> void argumentType(Identifier id, Class<A> type, ArgumentTypeInfo<A, T> info) {
+        register(net.minecraft.core.registries.BuiltInRegistries.COMMAND_ARGUMENT_TYPE, id, () -> ArgumentTypeInfos.registerByClass(type, info));
     }
 
     //? if >=1.21.11 {

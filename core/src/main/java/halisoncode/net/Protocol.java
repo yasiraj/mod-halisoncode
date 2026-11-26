@@ -219,7 +219,7 @@ public final class Protocol {
     /** The {@code robot} field: which of the player's robots, "" (or absent) for the default robot. */
     public static String robot(JsonObject msg) throws RobotException {
         if (!msg.has("robot")) return "";
-        String name = string(msg, "robot");
+        String name = RobotCommand.normalName(string(msg, "robot"));
         String problem = name.isEmpty() ? null : RobotCommand.nameProblem(name);
         if (problem != null) throw new RobotException(Result.Code.BAD_ARGS, problem);
         return name;

@@ -524,7 +524,8 @@ for eksempel `/gamerule halisoncode:max_robots 4`. Skrur man den ned igjen, fors
 ikke flere.
 
 - `/robot spawn Miner` lager en robot som heter Miner, ved føttene dine. Et navn begynner med en bokstav og har høyst
-  16 bokstaver, sifre, `_` eller `-` (bare a til z, ikke æ, ø og å). Robotene dine har ulike navn (Miner og miner er
+  16 bokstaver, sifre, `_` eller `-`. Æ, ø, å og bokstaver fra andre alfabeter er også bokstaver, så
+  `/robot spawn Bærer` virker. Robotene dine har ulike navn (Miner og miner er
   samme navn).
 - Den første roboten din, den uten navn, er fortsatt standardroboten din. I programmer heter den `agent`, så gamle
   programmer og lagrede verdener virker som før.

@@ -419,7 +419,7 @@ public final class RobotManager {
             return;
         }
         if (robot.key() == null) return; // a stale copy, removed this tick
-        Component refusal = rename(player.level().getServer(), robot.key(), stack.get(DataComponents.CUSTOM_NAME).getString());
+        Component refusal = rename(player.level().getServer(), robot.key(), RobotCommand.normalName(stack.get(DataComponents.CUSTOM_NAME).getString()));
         if (refusal != null) {
             Messages.actionBar(player, refusal);
             return;

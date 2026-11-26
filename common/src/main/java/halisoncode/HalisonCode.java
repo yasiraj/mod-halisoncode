@@ -9,9 +9,11 @@ import halisoncode.robot.RobotCamera;
 import halisoncode.robot.RobotEntity;
 import halisoncode.robot.RobotManager;
 import halisoncode.robot.RobotMenu;
+import halisoncode.robot.RobotNameArgument;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -59,6 +61,12 @@ public final class HalisonCode {
     /** The robot's inventory screen (issue #67); the client registers RobotScreen for it. */
     public static final Supplier<MenuType<RobotMenu>> ROBOT_MENU = PLATFORM.register(BuiltInRegistries.MENU,
             Identifier.fromNamespaceAndPath(MOD_ID, "robot"), () -> new MenuType<>(RobotMenu::new, FeatureFlags.VANILLA_SET));
+
+    static {
+        // Issue #435: robot names with any alphabet's letters in the /robot commands.
+        PLATFORM.argumentType(Identifier.fromNamespaceAndPath(MOD_ID, "robot_name"), RobotNameArgument.class,
+                SingletonArgumentInfo.contextFree(RobotNameArgument::name));
+    }
 
     //? if >=1.21.11 {
     /** Survival robots gather their own items; true lets every robot in the world get items free (setItem, building). */
